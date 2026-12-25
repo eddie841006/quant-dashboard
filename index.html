@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quant Agent Platform — 策略回測儀表板與系統架構指南</title>
+  <link rel="stylesheet" href="./assets/dashboard/styles.css" />
+  <script src="./assets/vendor/htmx.min.js"></script>
+  <script src="./assets/vendor/chart.umd.min.js"></script>
+  <script src="./assets/vendor/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<div class="container">
+  <!-- Top Status Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <h1>Quant Agent Platform — 多策略回測儀表板與架構導覽</h1>
+      <div class="brand-sub">
+        
+          GitHub Pages 靜態展示模式（去敏快照） · 零 Node.js 單一維護棧 · 後續可無縫切換本地端 <code>127.0.0.1:8080</code>
+        
+      </div>
+    </div>
+    <div class="pill-row">
+      
+        <span class="badge badge-violet">SNAPSHOT: STATIC READ-ONLY</span>
+        
+          <span class="badge badge-accent">更新：2026-12-25T23:09 UTC</span>
+        
+      
+      <span class="badge badge-accent">MODE: PAPER</span>
+      
+        <span class="badge badge-ok">RECONCILE: CLEAN</span>
+      
+      
+    </div>
+  </div>
+
+  
+  <div class="mode-banner">
+    <div>
+      🌐 <strong>目前位於 GitHub Pages 靜態快照模式</strong>：可完整檢視所有策略回測圖表、研究漏斗結論與系統架構指南（來源 Repo 維持 Private 保密）。
+      
+    </div>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <button class="secondary sm" onclick="switchTab('guide')">🧭 第一次看這個專案？點我看架構說明</button>
+    </div>
+  </div>
+  
+
+  <!-- Unified Multi-Page Navigation Tabs -->
+  <nav class="nav-tabs" aria-label="主導覽頁籤">
+    <button class="nav-tab active" data-tab="strategies" onclick="switchTab('strategies')">
+      📊 策略與回測總覽
+    </button>
+    <button class="nav-tab" data-tab="portfolio" onclick="switchTab('portfolio')">
+      🧩 多策略組合實驗室
+    </button>
+    <button class="nav-tab" data-tab="director" onclick="switchTab('director')">
+      🧠 研究總監（多空演進）
+    </button>
+    <button class="nav-tab" data-tab="research" onclick="switchTab('research')">
+      🧪 研究驗證與報告庫
+    </button>
+    <button class="nav-tab" data-tab="guide" onclick="switchTab('guide')">
+      🧭 系統架構與使用指南
+    </button>
+    <button class="nav-tab" data-tab="docs" onclick="switchTab('docs')">
+      📖 知識庫與指令手冊
+    </button>
+    <button class="nav-tab" data-tab="controls" onclick="switchTab('controls')">
+      🎛️ 風控憲法與本地控制預覽
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1: STRATEGIES & BACKTESTS ==================== -->
+  <section id="panel-strategies" class="tab-panel active">
+    <!-- Cross-Strategy Comparison Matrix -->
+    <div class="card">
+      <h2>
+        <span>已註冊策略績效總覽表（2x 極端成本開發期基準 · 點擊任一列切換深度分析）</span>
+        <span class="badge badge-accent">Isolated Strategy Plugins</span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>策略 ID / 類型</th>
+              <th>標的 · 週期</th>
+              <th>狀態 · 模式</th>
+              <th>體檢燈號</th>
+              <th>交易筆數</th>
+              <th>2x Sharpe</th>
+              <th>2x PF</th>
+              <th>2x Net%</th>
+              <th>2x MDD%</th>
+              <th>勝率</th>
+              <th>±20% 高原</th>
+            </tr>
+          </thead>
+          <tbody id="strategy-comparison-body">
+            
+              <tr class="clickable-row" onclick="selectStrategy('btc_4h_dtaf_v1')">
+                <td><strong>btc_4h_dtaf_v1</strong><div style="font-size:0.74rem;color:var(--muted);">btc_4h_dtaf</div></td>
+                <td><code>BTC/USDT</code> · 4h</td>
+                <td><span class="badge badge-accent">PAPER</span></td>
+                <td><span class="badge badge-accent">載入中</span></td>
+                <td colspan="7" style="color:var(--muted);">點擊載入完整指標...</td>
+              </tr>
+            
+              <tr class="clickable-row" onclick="selectStrategy('eth_1h_kronos_v1')">
+                <td><strong>eth_1h_kronos_v1</strong><div style="font-size:0.74rem;color:var(--muted);">eth_1h_kronos</div></td>
+                <td><code>ETH/USDT</code> · 1h</td>
+                <td><span class="badge badge-accent">PAPER</span></td>
+                <td><span class="badge badge-accent">載入中</span></td>
+                <td colspan="7" style="color:var(--muted);">點擊載入完整指標...</td>
+              </tr>
+            
+              <tr class="clickable-row" onclick="selectStrategy('ev_chop_obv_v1_btc_1d')">
+                <td><strong>ev_chop_obv_v1_btc_1d</strong><div style="font-size:0.74rem;color:var(--muted);">evolved_python</div></td>
+                <td><code>BTC/USDT</code> · 1d</td>
+                <td><span class="badge badge-accent">PAPER</span></td>
+                <td><span class="badge badge-accent">載入中</span></td>
+                <td colspan="7" style="color:var(--muted);">點擊載入完整指標...</td>
+              </tr>
+            
+              <tr class="clickable-row" onclick="selectStrategy('ev_q2c_squeeze_2g_sol_4h')">
+                <td><strong>ev_q2c_squeeze_2g_sol_4h</strong><div style="font-size:0.74rem;color:var(--muted);">evolved_python</div></td>
+                <td><code>SOL/USDT</code> · 4h</td>
+                <td><span class="badge badge-accent">PAPER</span></td>
+                <td><span class="badge badge-accent">載入中</span></td>
+                <td colspan="7" style="color:var(--muted);">點擊載入完整指標...</td>
+              </tr>
+            
+              <tr class="clickable-row" onclick="selectStrategy('ev_vw_tsmom_reclaim_v1_eth_4h')">
+                <td><strong>ev_vw_tsmom_reclaim_v1_eth_4h</strong><div style="font-size:0.74rem;color:var(--muted);">evolved_python</div></td>
+                <td><code>ETH/USDT</code> · 4h</td>
+                <td><span class="badge badge-accent">PAPER</span></td>
+                <td><span class="badge badge-accent">載入中</span></td>
+                <td colspan="7" style="color:var(--muted);">點擊載入完整指標...</td>
+              </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Single-Strategy Deep Visual Workspace -->
+    <div class="card" style="margin-top:1rem;" id="deep-workspace">
+      <h2>
+        <span>單策略深度視覺化分析與參數體檢</span>
+        <span id="ws-window-badge" class="badge badge-accent">🔒 開發期 (&lt; 2025-01-01)</span>
+      </h2>
+
+      <div class="workspace-toolbar">
+        <div class="toolbar-group">
+          <label style="font-size:0.83rem;color:var(--muted);">目前策略：</label>
+          <select id="ws-strategy-select" onchange="loadWorkspace()">
+            
+              <option value="btc_4h_dtaf_v1">btc_4h_dtaf_v1 (BTC/USDT 4h)</option>
+            
+              <option value="eth_1h_kronos_v1">eth_1h_kronos_v1 (ETH/USDT 1h)</option>
+            
+              <option value="ev_chop_obv_v1_btc_1d">ev_chop_obv_v1_btc_1d (BTC/USDT 1d)</option>
+            
+              <option value="ev_q2c_squeeze_2g_sol_4h">ev_q2c_squeeze_2g_sol_4h (SOL/USDT 4h)</option>
+            
+              <option value="ev_vw_tsmom_reclaim_v1_eth_4h">ev_vw_tsmom_reclaim_v1_eth_4h (ETH/USDT 4h)</option>
+            
+          </select>
+
+          <label class="check-pill" id="holdout-pill">
+            <input type="checkbox" id="ws-include-holdout" onchange="loadWorkspace()" />
+            <span>🔓 包含全歷史區間（含 2025–2026 保留期）</span>
+          </label>
+
+          <label class="check-pill" id="funding-pill">
+            <input type="checkbox" id="ws-include-funding" onchange="loadWorkspace()" />
+            <span>⚡ 計入永續 8H 資金費率</span>
+          </label>
+
+          <select id="ws-cost-mult" onchange="loadWorkspace()">
+            <option value="2.0" selected>2x 極端成本壓力 (48 bps RT)</option>
+            <option value="1.0">1x 基準成本 (24 bps RT)</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button class="secondary sm" onclick="loadWorkspace()">🔄 重新整理圖表與體檢</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid" id="ws-kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">載入中...</div><div class="kpi-val">—</div></div>
+      </div>
+
+      <!-- 4 Visual Charts (2x2 Grid) -->
+      <div class="grid-2">
+        <div class="card-sub">
+          <h3>1. 淨值報酬與水下回撤（支援新舊參數雙線疊圖）</h3>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;" id="eq-chart-caption">
+            藍線：現行策略報酬 % ｜ 紅虛線：水下回撤 %（本地端執行預覽後自動疊加綠虛線對照候選參數）
+          </div>
+          <div class="chart-wrap"><canvas id="equityChart"></canvas></div>
+        </div>
+
+        <div class="card-sub">
+          <h3>2. K 線 ＋ 指標 / 追蹤停損 ＆ 同步子圖 (ATR% / 8H 資金費率 / Kronos)</h3>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.35rem;">
+            主圖：綠線 dc_high ｜ 橘線 dc_low ｜ 紫線 EMA200 ｜ 紅線保護停損（最近 400 根 K 線）
+          </div>
+          <div class="kline-wrap" id="klineChart"></div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:0.3rem;" id="kline-sub-caption">
+            同步子圖：青線 ATR %（左軸）｜ 綠／紅柱 8H 永續資金費率 bps（右軸，支援與主圖雙向同步縮放）
+          </div>
+          <div class="kline-sub-wrap" id="klineSubChart"></div>
+        </div>
+
+        <div class="card-sub">
+          <h3>3. ±20% 參數敏感度高原（2x / 所選成本壓力）</h3>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;">
+            確認 Sharpe ≥ 0.8、Profit Factor ≥ 1.2 高原寬度，避免尖峰過擬合
+          </div>
+          <div class="chart-wrap"><canvas id="sensitivityChart"></canvas></div>
+        </div>
+
+        <div class="card-sub">
+          <h3>4. 逐年淨損益分佈 &amp; 出場原因歸因</h3>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem;" id="exit-breakdown-caption">
+            出場統計載入中...
+          </div>
+          <div class="chart-wrap"><canvas id="yearlyChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 5. Monthly Returns Heatmap -->
+      <div class="card-sub" style="margin-top:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+          <h3 style="margin:0;">5. 月度報酬熱力矩陣 (Monthly Returns Heatmap)</h3>
+          <span id="mae-mfe-badge" class="badge badge-accent">MAE / MFE 載入中...</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="heatmap-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;">年份</th>
+                <th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th>
+                <th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th>
+                <th>YTD</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-heatmap-body">
+              <tr><td colspan="14" style="color:var(--muted);">載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Diagnostics + Parameter Display / Tuning Sandbox -->
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card-sub">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">
+            <h3 style="margin:0;">🩺 確定性量化體檢建議</h3>
+            
+              <span class="badge badge-accent">確定性引擎產出</span>
+            
+          </div>
+          <div id="findings-list"><div style="color:var(--muted);font-size:0.84rem;">載入體檢結果中...</div></div>
+
+          <div id="ai-explain-box" style="display:none;margin-top:0.75rem;">
+            <h3 style="font-size:0.86rem;color:#ddd6fe;">🤖 顧問深度解讀報告</h3>
+            <pre class="md-viewer" id="ai-explain-content"></pre>
+          </div>
+
+          <div id="memory-proposals-box" style="display:none;margin-top:0.75rem;">
+            <h3 style="font-size:0.86rem;color:#fcd34d;">📝 盤後復盤待審記憶 (/memories/proposed/)</h3>
+            <div id="memory-proposals-list"></div>
+          </div>
+        </div>
+
+        <div class="card-sub">
+          <h3>🎛️ 策略現行參數檢視（本地端可即時試跑調參）</h3>
+          
+            <div class="static-lock-notice">
+              🔒 目前為 <strong>github.io 靜態快照模式</strong>，以下顯示策略當前設定參數；轉移至本地端執行 <code>uv run uvicorn interfaces.dashboard_api:app --port 8080</code> 即可即時修改參數、預覽雙線對照並推播 Telegram 審批。
+            </div>
+          
+          <div class="param-grid" id="param-form-grid"></div>
+
+          
+
+          <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:0.85rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <h3 style="margin:0;">📬 修正提案佇列（跨網頁／Telegram 共用）</h3>
+              <button class="amber sm" id="rollback-btn" onclick="rollbackLatestBackup()" style="display:none;">
+                ⏪ 一鍵回滾上一版 YAML
+              </button>
+            </div>
+            <div id="proposals-queue"><div style="color:var(--muted);font-size:0.82rem;">尚無調參提案</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trial Ledger -->
+      <div class="card-sub" style="margin-top:1rem;">
+        <h3>📒 近期回測實驗帳本 (trial_ledger.csv)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>時間 (UTC)</th><th>SHA</th><th>保留期</th><th>成本</th>
+                <th>Trades</th><th>Net%</th><th>MDD%</th><th>PF</th><th>Sharpe</th>
+              </tr>
+            </thead>
+            <tbody id="trial-ledger-body">
+              <tr><td colspan="9" style="color:var(--muted);">載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1B: MULTI-STRATEGY PORTFOLIO LAB ==================== -->
+  <section id="panel-portfolio" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>🧩 多策略組合實驗室（共用資金池事件驅動重播 ＋ Purged Walk-Forward 最佳化）</span>
+        <span class="badge badge-violet" id="pf-window-badge">載入中...</span>
+      </h2>
+      <div class="kpi-grid" id="pf-kpi-grid" style="margin-top:0.6rem;">
+        <div class="kpi-card"><div class="kpi-label">狀態</div><div class="kpi-val">載入中...</div></div>
+      </div>
+
+      <div id="pf-drift-banner" style="margin-top:0.75rem;"></div>
+
+      
+    </div>
+
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+        <h2>📈 共用資金池淨值對比（勝出組合 2x vs 1/N 等權 2x）</h2>
+        <div class="chart-wrap" style="height:290px;"><canvas id="pfEquityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>🔄 Purged Walk-Forward 逐窗樣本外 OOS Sharpe</h2>
+        <div class="chart-wrap" style="height:290px;"><canvas id="pfWfChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>🏆 配置演算法全量競標矩陣（Walk-Forward OOS vs 共用池 2x 重播）</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>配置方法</th><th>WF OOS Sharpe</th><th>WF OOS Calmar</th><th>OOS/IS 比</th>
+              <th>正報酬窗</th><th>2x Sharpe</th><th>2x Calmar</th><th>2x Net%</th><th>2x MDD%</th><th>風控擋單</th>
+            </tr>
+          </thead>
+          <tbody id="pf-methods-body"><tr><td colspan="10" style="color:var(--muted);">尚無組合實驗資料</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+        <h2>⚖️ 勝出權重配置與 Leave-One-Out 邊際貢獻消融</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>策略 ID</th><th>標的 · 週期</th><th>角色</th><th>權重</th><th>ΔSharpe</th><th>ΔCalmar</th><th>ΔMDD%</th><th>判定</th></tr>
+            </thead>
+            <tbody id="pf-loo-body"><tr><td colspan="8" style="color:var(--muted);">尚無消融資料</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>🔥 雙視角策略相關性熱力矩陣</span>
+          <span>
+            <button class="secondary sm" onclick="switchPfCorrMode('normal')">正常期</button>
+            <button class="secondary sm" onclick="switchPfCorrMode('tail')">崩盤尾部壓力</button>
+          </span>
+        </h2>
+        <div id="pf-corr-matrix" style="overflow-x:auto;margin-top:0.5rem;"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+        <h2>🛡️ 5 道紅隊對抗審計與 ±20% 權重敏感度高原</h2>
+        <div id="pf-red-team-list" style="margin-top:0.4rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2>🧪 What-If 總曝險上限對照（僅供研究參考，絕不改動 mandate.yaml）</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>曝險上限</th><th>口徑</th><th>2x Net%</th><th>2x Sharpe</th><th>2x Calmar</th><th>2x MDD%</th><th>峰值曝險</th><th>截斷/拒單</th></tr>
+            </thead>
+            <tbody id="pf-whatif-body"><tr><td colspan="8" style="color:var(--muted);">尚無對照資料</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    
+  </section>
+
+  <!-- ==================== TAB 1.8: AUTONOMOUS QUANT RESEARCH DIRECTOR ==================== -->
+  <section id="panel-director" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>🧠 自主量化研究總監 — 積極多空平衡對沖飛輪（預設手動啟動 · 網頁版 Gemini 主力 0 API 費）</span>
+        <span id="dir-mode-badge" class="badge badge-accent">載入中...</span>
+      </h2>
+      <div id="dir-kpi-grid" class="kpi-grid" style="margin-top:0.6rem;"></div>
+      <div id="dir-gap-list" style="margin-top:0.75rem;font-size:0.86rem;color:var(--muted);">載入組合多空盲區診斷中...</div>
+
+      
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>🌳 科學研究假設樹（Hypothesis Tree · 連敗 3 輪自動剪枝切換）</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>分支 ID</th><th>方向</th><th>狀態</th><th>優先度</th>
+              <th>嘗試 / 連敗</th><th>最佳 Dev 2x</th><th>最佳 Holdout 2x</th><th>主題與累積教訓</th>
+            </tr>
+          </thead>
+          <tbody id="dir-tree-body"><tr><td colspan="8" style="color:var(--muted);">載入假設樹中...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>📓 結構化反思知識流（Research Journal &amp; Red-Team Audit）</h2>
+      <div id="dir-journal-list" style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted);">尚無反思紀錄</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: RESEARCH LAB & REPORTS ==================== -->
+  <section id="panel-research" class="tab-panel">
+    <div id="research-studies-root">
+      <div class="card"><div style="color:var(--muted);">載入研究驗證漏斗報告中...</div></div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>
+        <span>📚 完整回測報告與策略規格書閱讀器 (reports/*.md &amp; docs/strategies/*/plan.md)</span>
+        <span class="badge badge-accent">格式化 Markdown 排版</span>
+      </h2>
+      <div class="btn-row" style="margin-top:0;" id="research-report-buttons">
+        
+          <button class="secondary sm" onclick="openReport('portfolio_optimization_report.md')">📄 portfolio_optimization_report.md</button>
+        
+          <button class="secondary sm" onclick="openReport('idea_mtf_15m_ignition.md')">📄 idea_mtf_15m_ignition.md</button>
+        
+          <button class="secondary sm" onclick="openReport('idea_cvd_spot_perp_orderflow.md')">📄 idea_cvd_spot_perp_orderflow.md</button>
+        
+          <button class="secondary sm" onclick="openReport('idea_candle_streak_momentum.md')">📄 idea_candle_streak_momentum.md</button>
+        
+          <button class="secondary sm" onclick="openReport('funding_rate_idea_validation.md')">📄 funding_rate_idea_validation.md</button>
+        
+          <button class="secondary sm" onclick="openReport('eth_1h_kronos_dev_report.md')">📄 eth_1h_kronos_dev_report.md</button>
+        
+          <button class="secondary sm" onclick="openReport('btc_4h_dtaf_dev_report.md')">📄 btc_4h_dtaf_dev_report.md</button>
+        
+          <button class="secondary sm" onclick="openReport('autonomous_strategy_discovery.md')">📄 autonomous_strategy_discovery.md</button>
+        
+          <button class="secondary sm" onclick="openReport('autonomous_research_director.md')">📄 autonomous_research_director.md</button>
+        
+          <button class="secondary sm" onclick="openReport('2026-12-10_onchain.md')">📄 2026-12-10_onchain.md</button>
+        
+          <button class="secondary sm" onclick="openReport('strategy:btc_4h_dtaf_v1/plan.md')">📄 strategy:btc_4h_dtaf_v1/plan.md</button>
+        
+          <button class="secondary sm" onclick="openReport('strategy:eth_1h_kronos_v1/plan.md')">📄 strategy:eth_1h_kronos_v1/plan.md</button>
+        
+          <button class="secondary sm" onclick="openReport('strategy:ev_chop_obv_v1_btc_1d/plan.md')">📄 strategy:ev_chop_obv_v1_btc_1d/plan.md</button>
+        
+          <button class="secondary sm" onclick="openReport('strategy:ev_q2c_squeeze_2g_sol_4h/plan.md')">📄 strategy:ev_q2c_squeeze_2g_sol_4h/plan.md</button>
+        
+          <button class="secondary sm" onclick="openReport('strategy:ev_vw_tsmom_reclaim_v1_eth_4h/plan.md')">📄 strategy:ev_vw_tsmom_reclaim_v1_eth_4h/plan.md</button>
+        
+      </div>
+      <div class="md-rendered" id="research-md-viewer">點擊上方任一報表按鈕即可檢視完整格式化報告。</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ARCHITECTURE & REPO GUIDE ==================== -->
+  <section id="panel-guide" class="tab-panel">
+    <div id="guide-page-root">
+      <div class="card">正在載入系統架構與使用指南...</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3.5: KNOWLEDGE BASE & COMMAND CHEATSHEET ==================== -->
+  <section id="panel-docs" class="tab-panel">
+    <!-- Top Section: Quick One-Click Copy Command & Prompt Wall -->
+    <div class="card">
+      <h2>
+        <span>⚡ 高頻指令與對話 Prompt 一鍵複製牆（點一下即複製進剪貼簿）</span>
+        <button class="secondary sm" id="cheat-toggle-btn" onclick="toggleCheatsheetPanel()">收合 / 展開</button>
+      </h2>
+      <div id="cheat-panel-body">
+        <div class="cheat-filter-row" id="cheat-filter-row">
+          <button class="sm" data-cheat-group="all" onclick="setCheatGroup('all')">全部</button>
+          <button class="secondary sm" data-cheat-group="web_flywheel" onclick="setCheatGroup('web_flywheel')">🌐 網頁版 Gemini 飛輪</button>
+          <button class="secondary sm" data-cheat-group="agent_prompts" onclick="setCheatGroup('agent_prompts')">💬 Antigravity 對話 Prompt</button>
+          <button class="secondary sm" data-cheat-group="research_cli" onclick="setCheatGroup('research_cli')">🔬 回測與組合 CLI</button>
+          <button class="secondary sm" data-cheat-group="ops_cli" onclick="setCheatGroup('ops_cli')">🛠️ 資料湖與維運 CLI</button>
+        </div>
+        <div class="cheat-grid" id="docs-cheat-grid">
+          <div style="color:var(--muted);font-size:0.84rem;">載入常用指令速查中...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Two-Column Knowledge Pack, Skills & Guides Reader -->
+    <div class="docs-layout">
+      <aside class="docs-sidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.9rem;">📚 專案知識包與說明書庫</strong>
+          <span class="badge badge-accent" id="docs-count-badge">0 篇</span>
+        </div>
+        <input id="docs-search-input" class="docs-search-input" type="search"
+               placeholder="搜尋檔名、欄位、指令或內文關鍵字..."
+               oninput="filterDocsList()" />
+        <div class="cheat-filter-row" style="margin-top:0;" id="docs-cat-row">
+          <button class="sm" data-doc-cat="all" onclick="setDocCategory('all')">全部</button>
+          <button class="secondary sm" data-doc-cat="web_knowledge" onclick="setDocCategory('web_knowledge')">🧠 知識包</button>
+          <button class="secondary sm" data-doc-cat="agent_skills" onclick="setDocCategory('agent_skills')">🤖 Skills</button>
+          <button class="secondary sm" data-doc-cat="architecture" onclick="setDocCategory('architecture')">🏗️ 架構指南</button>
+          <button class="secondary sm" data-doc-cat="strategy_specs" onclick="setDocCategory('strategy_specs')">📋 策略規格</button>
+        </div>
+        <div class="docs-list-scroll" id="docs-nav-list">
+          <div style="color:var(--muted);font-size:0.82rem;">載入文件清單中...</div>
+        </div>
+      </aside>
+
+      <article class="docs-reader">
+        <div class="doc-reader-head">
+          <div>
+            <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+              <span class="badge badge-violet" id="doc-active-cat">知識庫</span>
+              <code id="doc-active-path" style="font-size:0.78rem;">—</code>
+              <span id="doc-active-meta" style="font-size:0.76rem;color:var(--muted);"></span>
+            </div>
+            <h2 id="doc-active-title" style="margin:0.4rem 0 0 0;font-size:1.18rem;">請由左側選擇要閱讀的知識包或說明文件</h2>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="primary sm" id="doc-copy-raw-btn" onclick="copyActiveDocMarkdown()">📋 複製整份 Markdown</button>
+          </div>
+        </div>
+
+        <div class="doc-toc" id="doc-active-toc" style="display:none;">
+          <div class="doc-toc-title">📑 本文章節目錄（點擊快速跳轉）</div>
+          <div class="doc-toc-links" id="doc-active-toc-links"></div>
+        </div>
+
+        <div class="md-article" id="doc-active-body">
+          <p style="color:var(--muted);">所有知識包、Skills 與系統說明文件已去敏收錄，文中每個程式碼區塊右上角皆提供一鍵複製按鈕。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: LOCAL CONTROLS & GOVERNANCE ==================== -->
+  <section id="panel-controls" class="tab-panel">
+    
+      <div class="static-lock-notice">
+        🔒 <strong>本地端戰情控制面預覽</strong>：在 GitHub Pages 靜態模式下，下方的四級緊急停止開關（Kill Switch）與單策略凍結按鈕為唯讀展示；日後轉移至家中桌機啟動本地 FastAPI（<code>uv run uvicorn interfaces.dashboard_api:app --host 127.0.0.1 --port 8080</code>）後將自動啟用完整即時控制。
+      </div>
+    
+
+    <div class="grid-3" style="margin-top:0;">
+      <div class="card">
+        <h2>四級緊急停止開關 (Kill Switch)</h2>
+        <div id="ks-panel">
+          
+            <span class="badge badge-err">LEVEL 0 ACTIVE (Readonly=True)</span>
+          
+          <div style="margin-top:0.4rem;font-size:0.82rem;color:var(--muted);">
+            Reason: static_readonly_preview
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="danger sm" disabled>Level 4 全域唯讀</button>
+          <button class="danger sm" disabled>Level 3 凍結策略</button>
+          <button class="reset sm" disabled>恢復 Level 0</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>風控憲法 (mandate.yaml 唯讀鎖定)</h2>
+        <ul>
+          <li>單筆風險 / 總曝險上限：<code>0.5%</code> / <code>20.0%</code></li>
+          <li>單日 / 每週回撤熔斷：<code>2.0%</code> / <code>5.0%</code></li>
+          <li>槓桿 / 灰度實盤上限：<code>False</code> / <code>5.0%</code></li>
+          <li>策略調參僅限個別 YAML <code>params</code>，絕不異動憲法</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Telegram 快捷連動指令</h2>
+        <ul>
+          <li><code>/strategies</code>：查詢全策略績效與體檢燈號</li>
+          <li><code>/diagnose &lt;id&gt;</code>：檢視可調整建議項目</li>
+          <li><code>/discover [目標]</code>：下達自動策略探勘任務</li>
+          <li><code>/lifecycle</code>：檢視孵化／衰退退役與待補位清單</li>
+          <li><code>/portfolio</code> / <code>/portfolio_proposals</code>：檢視組合權重與待審提案</li>
+          <li><code>/portfolio_approve &lt;pid&gt;</code>：核准套用組合權重至 <code>portfolio.yaml</code></li>
+          <li><code>/propose &lt;id&gt; k=v</code> / <code>/kill 3 &lt;id&gt;</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>
+        <span>🧬 自主策略探勘與生命週期演化控制面（0-Token 確定性引擎）</span>
+        <span class="badge badge-accent">三關卡防過擬合 ＋ 正交去重</span>
+      </h2>
+      
+        <div class="static-lock-notice">
+          🔒 靜態模式僅檢視探勘報表（請切換至「🧪 研究驗證與報告庫」頁籤）；於家中桌機啟動本地 FastAPI 或在 Antigravity 呼叫 <code>.agents/skills/alpha-evolution/SKILL.md</code> 即可啟動跨網搜尋與三關卡自動驗證。
+        </div>
+      
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h2>單策略執行狀態與 Level 3 獨立凍結控制</h2>
+      <div class="grid-3" style="margin-top:0.5rem;">
+        
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>btc_4h_dtaf_v1</strong>
+              <span id="strat-status-btc_4h_dtaf_v1">
+                
+                  <span class="badge badge-ok">ACTIVE</span>
+                
+              </span>
+            </div>
+            <ul style="margin-top:0.55rem;">
+              <li>交易所 / 模式：<code>binance</code> / <code>paper</code> (default_spot)</li>
+              <li>標的 / 週期：<code>BTC/USDT</code> (<code>4h</code>)</li>
+              <li>持倉 / 停損：<code>FLAT</code> / <code>N/A</code></li>
+              <li>待審修正提案：<code>0</code> 筆</li>
+            </ul>
+            <div class="btn-row">
+              <button class="sm" onclick="selectStrategy('btc_4h_dtaf_v1')">📊 展開深度圖表</button>
+              <button class="danger sm"
+                      disabled>
+                Level 3 凍結此策略
+              </button>
+              <button class="reset sm"
+                      disabled>
+                解凍
+              </button>
+            </div>
+          </div>
+        
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>eth_1h_kronos_v1</strong>
+              <span id="strat-status-eth_1h_kronos_v1">
+                
+                  <span class="badge badge-ok">ACTIVE</span>
+                
+              </span>
+            </div>
+            <ul style="margin-top:0.55rem;">
+              <li>交易所 / 模式：<code>binance</code> / <code>paper</code> (default_spot)</li>
+              <li>標的 / 週期：<code>ETH/USDT</code> (<code>1h</code>)</li>
+              <li>持倉 / 停損：<code>FLAT</code> / <code>N/A</code></li>
+              <li>待審修正提案：<code>0</code> 筆</li>
+            </ul>
+            <div class="btn-row">
+              <button class="sm" onclick="selectStrategy('eth_1h_kronos_v1')">📊 展開深度圖表</button>
+              <button class="danger sm"
+                      disabled>
+                Level 3 凍結此策略
+              </button>
+              <button class="reset sm"
+                      disabled>
+                解凍
+              </button>
+            </div>
+          </div>
+        
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>ev_chop_obv_v1_btc_1d</strong>
+              <span id="strat-status-ev_chop_obv_v1_btc_1d">
+                
+                  <span class="badge badge-ok">ACTIVE</span>
+                
+              </span>
+            </div>
+            <ul style="margin-top:0.55rem;">
+              <li>交易所 / 模式：<code>binance</code> / <code>paper</code> (paper_incubator_ev_chop_obv_1d)</li>
+              <li>標的 / 週期：<code>BTC/USDT</code> (<code>1d</code>)</li>
+              <li>持倉 / 停損：<code>FLAT</code> / <code>N/A</code></li>
+              <li>待審修正提案：<code>0</code> 筆</li>
+            </ul>
+            <div class="btn-row">
+              <button class="sm" onclick="selectStrategy('ev_chop_obv_v1_btc_1d')">📊 展開深度圖表</button>
+              <button class="danger sm"
+                      disabled>
+                Level 3 凍結此策略
+              </button>
+              <button class="reset sm"
+                      disabled>
+                解凍
+              </button>
+            </div>
+          </div>
+        
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>ev_q2c_squeeze_2g_sol_4h</strong>
+              <span id="strat-status-ev_q2c_squeeze_2g_sol_4h">
+                
+                  <span class="badge badge-ok">ACTIVE</span>
+                
+              </span>
+            </div>
+            <ul style="margin-top:0.55rem;">
+              <li>交易所 / 模式：<code>binance</code> / <code>paper</code> (paper_incubator_ev_q2c_sol_4h)</li>
+              <li>標的 / 週期：<code>SOL/USDT</code> (<code>4h</code>)</li>
+              <li>持倉 / 停損：<code>FLAT</code> / <code>N/A</code></li>
+              <li>待審修正提案：<code>0</code> 筆</li>
+            </ul>
+            <div class="btn-row">
+              <button class="sm" onclick="selectStrategy('ev_q2c_squeeze_2g_sol_4h')">📊 展開深度圖表</button>
+              <button class="danger sm"
+                      disabled>
+                Level 3 凍結此策略
+              </button>
+              <button class="reset sm"
+                      disabled>
+                解凍
+              </button>
+            </div>
+          </div>
+        
+          <div class="card-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>ev_vw_tsmom_reclaim_v1_eth_4h</strong>
+              <span id="strat-status-ev_vw_tsmom_reclaim_v1_eth_4h">
+                
+                  <span class="badge badge-ok">ACTIVE</span>
+                
+              </span>
+            </div>
+            <ul style="margin-top:0.55rem;">
+              <li>交易所 / 模式：<code>binance</code> / <code>paper</code> (paper_incubator_ev_vw_tsmom_)</li>
+              <li>標的 / 週期：<code>ETH/USDT</code> (<code>4h</code>)</li>
+              <li>持倉 / 停損：<code>FLAT</code> / <code>N/A</code></li>
+              <li>待審修正提案：<code>0</code> 筆</li>
+            </ul>
+            <div class="btn-row">
+              <button class="sm" onclick="selectStrategy('ev_vw_tsmom_reclaim_v1_eth_4h')">📊 展開深度圖表</button>
+              <button class="danger sm"
+                      disabled>
+                Level 3 凍結此策略
+              </button>
+              <button class="reset sm"
+                      disabled>
+                解凍
+              </button>
+            </div>
+          </div>
+        
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Shared dual-mode boot configuration (synced sub-pane uses subscribeVisibleLogicalRangeChange in app.js)
+window.__DASHBOARD_CONFIG__ = {
+  staticMode: true,
+  snapshotUrl: "./data/snapshot.json",
+  initialTab: ""
+};
+</script>
+<script src="./assets/dashboard/guide_data.js"></script>
+<script src="./assets/dashboard/guide.js"></script>
+<script src="./assets/dashboard/app.js"></script>
+<script>
+if (window.__DASHBOARD_CONFIG__.initialTab && !window.location.hash) {
+  window.addEventListener("DOMContentLoaded", function () {
+    if (window.switchTab) window.switchTab(window.__DASHBOARD_CONFIG__.initialTab, false);
+  });
+}
+</script>
+</body>
+</html>
